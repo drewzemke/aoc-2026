@@ -40,6 +40,6 @@ just run b r
 ## Required Tools
 
 - Rust toolchain
-- Deno 2.0
-- Fish shell
 - Just
+- Fish shell
+- Node

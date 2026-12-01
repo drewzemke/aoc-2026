@@ -10,4 +10,6 @@ set cookie (cat setup/get-input/.session-cookie 2>/dev/null; or begin
     exit 1
 end)
 
-curl -s -H "Cookie: $cookie" https://adventofcode.com/2026/day/$argv[1]/input
+string match -q "session=*" -- $cookie; or set cookie "session=$cookie"
+
+curl -sf -H "Cookie: $cookie" https://adventofcode.com/2026/day/$argv[1]/input

@@ -18,7 +18,7 @@ run day arg1="" arg2="":
 
 @get-example day:
     cd setup/get-example && \
-    deno run -A get-example.ts 2026 {{day}}
+    node get-example.mjs 2026 {{day}}
 
 @get-input day:
     setup/get-input/get-input.fish {{day}}
