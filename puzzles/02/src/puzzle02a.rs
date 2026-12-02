@@ -1,5 +1,7 @@
 use common::puzzle::PuzzlePart;
 
+use crate::program_distance;
+
 pub struct Puzzle02a {}
 
 impl PuzzlePart for Puzzle02a {
@@ -8,36 +10,6 @@ impl PuzzlePart for Puzzle02a {
     }
 
     fn solve(input: &str) -> String {
-        // the waypoints look like:
-        //   roygbvroygbvroygbvroygbvroygbvroygbv...
-
-        // map each program input to a number: r -> 0, o -> 1, y -> 2,
-        let program = input
-            .trim()
-            .chars()
-            .map(|c| match c {
-                'r' => 0,
-                'o' => 1,
-                'y' => 2,
-                'g' => 3,
-                'b' => 4,
-                'v' => 5,
-                _ => panic!("Unrecognized character: {c}"),
-            })
-            .collect::<Vec<_>>();
-
-        let mut pos = 0;
-
-        for v in program {
-            let rem = pos % 6;
-
-            let jump = if rem >= v { 6 + v - rem } else { v - rem };
-
-            pos += jump;
-
-            // assert!(pos % 6 == v);
-        }
-
-        pos.to_string()
+        program_distance(input).to_string()
     }
 }
