@@ -35,6 +35,24 @@ impl From<(i64, i64)> for Point {
     }
 }
 
+impl From<(i32, i32)> for Point {
+    fn from(coords: (i32, i32)) -> Self {
+        Point {
+            row: coords.0 as i64,
+            col: coords.1 as i64,
+        }
+    }
+}
+
+impl From<(usize, usize)> for Point {
+    fn from(coords: (usize, usize)) -> Self {
+        Point {
+            row: coords.0 as i64,
+            col: coords.1 as i64,
+        }
+    }
+}
+
 // makes it quicker/cleaner to define arithmetic operation impls
 macro_rules! impl_op {
     ($trait_name:ident, $fn_name:ident, $op:tt, $lhs:ty, $rhs:ty) => {
