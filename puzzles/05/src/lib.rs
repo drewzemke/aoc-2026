@@ -49,17 +49,22 @@ impl ScreenGraph {
         self.nodes.len() - 1
     }
 
-    pub fn build(buttons: &[Button], max_depth: usize) -> Self {
+    pub fn screens(&self) -> impl Iterator<Item = &Screen> {
+        self.nodes.iter().map(|node| &node.screen)
+    }
+
+    pub fn build_limited(buttons: &[Button], max_depth: usize) -> Self {
         let mut graph = Self::default();
 
-        Self::build_helper(&mut graph, buttons, 0, max_depth);
+        Self::build_helper(&mut graph, buttons, 0, Some(max_depth));
 
         graph
     }
 
-    // TODO: memoize paths through the graph for those sweet sweet optimization gains
-    fn build_helper(graph: &mut Self, buttons: &[Button], node_idx: usize, depth: usize) {
-        if depth == 0 {
+    /// `depth` is also used as a flag for whether we should not search edges from a node that have
+    /// already been searched (which is needed for the "unlimited" build)
+    fn build_helper(graph: &mut Self, buttons: &[Button], node_idx: usize, depth: Option<usize>) {
+        if depth == Some(0) {
             return;
         }
 
@@ -69,6 +74,10 @@ impl ScreenGraph {
         // then recurse into the destination node
 
         for button in buttons {
+            if depth.is_none() && graph.nodes[node_idx].edges.contains_key(button) {
+                continue;
+            }
+
             let dest = graph.nodes[node_idx].screen.press(button);
 
             let dest_idx =
@@ -82,11 +91,31 @@ impl ScreenGraph {
                     new_node_idx
                 };
 
-            Self::build_helper(graph, buttons, dest_idx, depth - 1);
+            if let Some(depth) = depth {
+                Self::build_helper(graph, buttons, dest_idx, Some(depth - 1));
+            }
         }
     }
 
-    pub fn screens(&self) -> impl Iterator<Item = &Screen> {
-        self.nodes.iter().map(|node| &node.screen)
+    /// build the graph by pressing buttons as many times as possible.
+    /// due to the constraint that numbers can't go above 9999, this is guaranteed
+    /// to eventually terminate
+    pub fn build_unlimited(buttons: &[Button]) -> Self {
+        let mut graph = Self::default();
+
+        // NOTE: graph.nodes.len() starts at 1;
+        let mut last_size = 0;
+
+        // keep applying every button to every node until the graph stops growing
+        while graph.nodes.len() != last_size {
+            last_size = graph.nodes.len();
+            // println!("graph size: {last_size}");
+
+            for node_idx in 0..last_size {
+                Self::build_helper(&mut graph, buttons, node_idx, None);
+            }
+        }
+
+        graph
     }
 }

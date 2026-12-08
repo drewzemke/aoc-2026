@@ -12,7 +12,7 @@ impl PuzzlePart for Puzzle05a {
     fn solve(input: &str) -> String {
         let buttons = input.split(' ').map(Button::parse).collect::<Vec<_>>();
 
-        let graph = ScreenGraph::build(&buttons, 3);
+        let graph = ScreenGraph::build_limited(&buttons, 3);
 
         graph.screens().map(Screen::value).sum::<u32>().to_string()
     }

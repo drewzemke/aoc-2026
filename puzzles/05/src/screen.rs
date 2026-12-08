@@ -1,6 +1,6 @@
 use crate::button::Button;
 
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub struct Screen(u32);
 
 impl Screen {
@@ -9,27 +9,27 @@ impl Screen {
     }
 
     pub fn press(&self, button: &Button) -> Self {
-        match button {
-            Button::Append(v) => Self(self.0 * 10 + v),
-            Button::Mult(v) => Self(self.0 * v),
-            Button::Div(v) => Self(self.0 / v),
-            Button::Replace(v1, v2) => {
-                let v = self
-                    .0
-                    .to_string()
-                    .replace(&v1.to_string(), &v2.to_string())
-                    .parse()
-                    .expect("parse replaced value");
-                Self(v)
-            }
-            Button::Oct => {
-                let v = format!("{:o}", self.0)
-                    .parse()
-                    .expect("parse octal transformation");
-                Self(v)
-            }
-            Button::Bksp => Self(self.0 / 10),
+        let value = match button {
+            Button::Append(v) => self.0 * 10 + v,
+            Button::Mult(v) => self.0 * v,
+            Button::Div(v) => self.0 / v,
+            Button::Replace(v1, v2) => self
+                .0
+                .to_string()
+                .replace(&v1.to_string(), &v2.to_string())
+                .parse()
+                .expect("parse replaced value"),
+            Button::Oct => format!("{:o}", self.0)
+                .parse()
+                .expect("parse octal transformation"),
+            Button::Bksp => self.0 / 10,
+        };
+
+        if value > 9999 {
+            return self.clone();
         }
+
+        Self(value)
     }
 
     pub fn value(&self) -> u32 {
@@ -112,5 +112,16 @@ mod tests {
 
         let d4 = d3.press(&Button::Bksp);
         assert_eq!(d4.value(), 0);
+    }
+
+    #[test]
+    fn test_mult_does_not_exceed_four_digits() {
+        let d1 = Screen::new(4096);
+
+        let d2 = d1.press(&Button::Mult(2));
+        assert_eq!(d2.value(), 8192);
+
+        let d3 = d2.press(&Button::Mult(2));
+        assert_eq!(d3.value(), 8192);
     }
 }
