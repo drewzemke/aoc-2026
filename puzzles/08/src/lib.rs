@@ -34,22 +34,40 @@ impl Parameters {
 }
 
 pub fn build_password(params: &Parameters) -> String {
-    let mut password = params.seed.clone();
-
-    for iter in 1.. {
-        if password.len() >= params.start + params.len {
+    // generate cutoff values
+    // I could probably just compute these arithmetically but I'm feeling lazy
+    let mut cutoffs = Vec::new();
+    let mut n = params.seed.len();
+    for step in 1.. {
+        cutoffs.push((step, n));
+        if n >= params.start + params.len {
             break;
         }
 
-        // take the first `iter` chars of the current password
-        // string and append them to the string in reverse order
-        let sub = password[iter - 1..2 * iter - 1].to_string();
-        for c in sub.chars().rev() {
-            password.push(c);
-        }
-
-        // dbg!(&password);
+        n += step;
     }
 
-    password[params.start - 1..params.start - 1 + params.len].to_string()
+    (params.start - 1..params.start - 1 + params.len)
+        .map(|idx| get_password_char(params, idx, &cutoffs))
+        .collect()
+}
+
+fn get_password_char(params: &Parameters, idx: usize, cutoffs: &[(usize, usize)]) -> char {
+    if idx < params.seed.len() {
+        return params.seed.chars().nth(idx).expect("get seed char");
+    }
+
+    // find the first cutoff that's bigger than idx
+    let (step, cutoff) = cutoffs
+        .iter()
+        .find(|&(_, c)| *c > idx)
+        .expect("find least cutoff");
+
+    // count backwards from the cutoff by the index
+    let sub_idx = cutoff - idx - 1;
+
+    // compute the smaller index that the character at `idx` was based on
+    let new_idx = step - 2 + sub_idx;
+
+    get_password_char(params, new_idx, cutoffs)
 }

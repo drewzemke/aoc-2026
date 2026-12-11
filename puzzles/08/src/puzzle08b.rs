@@ -1,13 +1,19 @@
 use common::puzzle::PuzzlePart;
 
+use crate::{Parameters, build_password};
+
 pub struct Puzzle08b {}
 
 impl PuzzlePart for Puzzle08b {
     fn description() -> &'static str {
-        "Puzzle 08 Part B"
+        "Find a password by using an 'algorithm' to construct a VERY long string."
     }
 
-    fn solve(_input: &str) -> String {
-        "Unsolved!".into()
+    fn solve(input: &str) -> String {
+        let mut params = Parameters::parse(input);
+
+        params.start += 100000000000000;
+
+        build_password(&params)
     }
 }
