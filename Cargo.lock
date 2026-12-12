@@ -269,6 +269,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "puzzle10"
+version = "0.1.0"
+dependencies = [
+ "common",
+ "itertools",
+ "nom",
+]
+
+[[package]]
 name = "puzzle11"
 version = "0.1.0"
 dependencies = [
